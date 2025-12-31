@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yassin's Birthday – Guest Login</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(to right, #ffecd2, #fcb69f); display: flex; flex-direction: column; align-items: center; padding: 50px 20px; min-height: 100vh; }
+  h1 { font-size: 2.5em; color: #ff4757; margin-bottom: 20px; text-shadow: 2px 2px #ffeaa7; }
+  .icon { font-size: 50px; color: #ff6b81; margin-bottom: 20px; }
+  input { padding: 12px; width: 300px; border-radius: 10px; border: none; font-size: 16px; margin-bottom: 10px; }
+  button { padding: 12px 20px; font-size: 16px; border-radius: 10px; border: none; cursor: pointer; background-color: #ff6b6b; color: white; margin: 5px; transition: 0.3s; }
+  button:hover { background-color: #ff4757; }
+  #welcome { font-size: 20px; color: green; margin: 20px 0; }
+  #features { display: none; margin-top: 20px; }
+  .confetti { position: fixed; width: 10px; height: 10px; top: 0; pointer-events: none; z-index: 9999; }
+</style>
+</head>
+<body>
+
+<i class="fas fa-birthday-cake icon"></i>
+<h1>Welcome to Yassin's Birthday!</h1>
+<input type="text" id="guestCode" placeholder="Enter your guest code">
+<button id="submitBtn">Submit</button>
+
+<div id="welcome"></div>
+<div id="features">
+  <button onclick="featureClick('Comment')">Comment</button>
+  <button onclick="featureClick('SOS')">SOS</button>
+  <button onclick="featureClick('Feedback')">Feedback</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+import { getDatabase, ref, update } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
+
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyDaKlrl1DdGlrLv0XGKF6kCMITPizvhTMg",
+  authDomain: "birthday-yassin.firebaseapp.com",
+  databaseURL: "https://birthday-yassin-default-rtdb.firebaseio.com",
+  projectId: "birthday-yassin",
+  storageBucket: "birthday-yassin.firebasestorage.app",
+  messagingSenderId: "1004794834944",
+  appId: "1:1004794834944:web:d861261e6eb4b8788f28e5",
+  measurementId: "G-ZKFYF3KKQC"
+};
+
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+
+const guests = {
+  "Y14X-73-SLV*": "Mazen","Y14X-41-MID*": "Nadia","Y14X-88-SLV*": "Amr","Y14X-26-SLV*": "Makdam",
+  "Y14X-59-GL*": "Yara","Y14X-14-GL*": "Melina","Y14X-92-SLV*": "Moiad","Y14X-37-MID*": "Aly",
+  "Y14X-68-GL*": "Omar","Y14X-05-GL*": "Alex","Y14X-81-MID*": "Maria","Y14X-24-GL*": "Adam",
+  "Y14X-56-GL*": "Mario","Y14X-99-SLV*": "Iskander","Y14X-47-SLV*": "Mathwee","Y14X-62-MID*": "Eyad",
+  "Y14X-18-GL*": "Yassin","Y14X-74-XXXX": "Hana","Y14X-33-XXXX": "Farida","Y14X-90-XXXX": "Yahia",
+  "Y14X-52-GL*": "Flora"
+};
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const code = document.getElementById('guestCode').value.toUpperCase().trim();
+  if(guests[code]){
+    const name = guests[code];
+    document.getElementById('welcome').textContent = `Welcome, ${name}!`;
+    document.getElementById('features').style.display = 'block';
+
+    const now = new Date().toLocaleString();
+    update(ref(database, 'checkedInGuests/' + code), { name: name, loginTime: now })
+      .then(() => console.log("Firebase updated"))
+      .catch(err => console.error(err));
+    
+    // Confetti animation
+    launchConfetti();
+  } else {
+    alert("Invalid code! Please try again.");
+    document.getElementById('welcome').textContent = "";
+    document.getElementById('features').style.display = 'none';
+  }
+});
+
+function featureClick(feature){ alert(`Please wait. You clicked: ${feature}`); }
+
+function launchConfetti(){
+  for(let i=0;i<50;i++){
+    const confetti = document.createElement('div');
+    confetti.classList.add('confetti');
+    confetti.style.backgroundColor = `hsl(${Math.random()*360},100%,50%)`;
+    confetti.style.left = Math.random()*window.innerWidth+'px';
+    confetti.style.animation = `fall ${2+Math.random()*2}s linear forwards`;
+    document.body.appendChild(confetti);
+    setTimeout(()=>confetti.remove(),4000);
+  }
+}
+</script>
+</body>
+</html>
